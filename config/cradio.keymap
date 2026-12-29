@@ -26,7 +26,6 @@
     behaviors {
         lcmd: left_cmd_mod {
             compatible = "zmk,behavior-hold-tap";
-            label = "LEFT_CMD_MOD";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <TAPPING_TERM_MS>;
@@ -38,7 +37,6 @@
         };
         lctrl: left_ctrl_mod {
             compatible = "zmk,behavior-hold-tap";
-            label = "LEFT_CTRL_MOD";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <TAPPING_TERM_MS>;
@@ -50,7 +48,6 @@
         };
         lalt: left_alt_mod {
             compatible = "zmk,behavior-hold-tap";
-            label = "LEFT_ALT_MOD";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <TAPPING_TERM_MS>;
@@ -62,7 +59,6 @@
         };
         rm: right_mods {
             compatible = "zmk,behavior-hold-tap";
-            label = "RIGHT_MODS";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <TAPPING_TERM_MS>;
@@ -74,7 +70,6 @@
         };
         ht: hold_tap {
             compatible = "zmk,behavior-hold-tap";
-            label = "HOLD_TAP_MODS";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <TAPPING_TERM_MS>;
@@ -83,7 +78,6 @@
         };
         clt: layer_tap {
             compatible = "zmk,behavior-hold-tap";
-            label = "LAYER_TAP_MODS";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <TAPPING_TERM_MS>;
@@ -104,13 +98,13 @@
 
         sticky_layer_2 {
             timeout-ms = <COMBO_TIMEOUT_MS>;
-            bindings = <&sl 2>;
+            bindings = <&sl MEDIA>;
             key-positions = <30 24>;
         };
 
         sticky_layer_5 {
             timeout-ms = <COMBO_TIMEOUT_MS>;
-            bindings = <&sl 5>;
+            bindings = <&sl FN>;
             key-positions = <25 33>;
         };
 
