@@ -1,0 +1,78 @@
+#include "charybdis_nano.dtsi"
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+// TRRS data wires. D8 sends and D9 receives; the other half is the reverse.
+&pinctrl {
+    split_uart_default: split_uart_default {
+        group1 {
+            psels = <NRF_PSEL(UART_TX, 1, 4)>;
+        };
+        group2 {
+            psels = <NRF_PSEL(UART_RX, 1, 6)>;
+            bias-pull-up;
+        };
+    };
+
+    split_uart_sleep: split_uart_sleep {
+        group1 {
+            psels = <NRF_PSEL(UART_TX, 1, 4)>,
+                <NRF_PSEL(UART_RX, 1, 6)>;
+            low-power-enable;
+        };
+    };
+};
+
+&default_transform {
+    col-offset = <5>;
+};
+
+// PMW3610 sensor board: SCLK on D0, MOTION on D1, SDIO on D2, NCS on D3.
+// The sensor uses one wire for both data directions.
+&pinctrl {
+    trackball_spi_default: trackball_spi_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 8)>,
+                <NRF_PSEL(SPIM_MOSI, 0, 17)>,
+                <NRF_PSEL(SPIM_MISO, 0, 17)>;
+        };
+    };
+
+    trackball_spi_sleep: trackball_spi_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 8)>,
+                <NRF_PSEL(SPIM_MOSI, 0, 17)>,
+                <NRF_PSEL(SPIM_MISO, 0, 17)>;
+            low-power-enable;
+        };
+    };
+};
+
+&spi0 {
+    status = "okay";
+    compatible = "nordic,nrf-spim";
+    pinctrl-0 = <&trackball_spi_default>;
+    pinctrl-1 = <&trackball_spi_sleep>;
+    pinctrl-names = "default", "sleep";
+    cs-gpios = <&pro_micro 3 GPIO_ACTIVE_LOW>;
+
+    trackball: trackball@0 {
+        compatible = "pixart,pmw3610-alt";
+        reg = <0>;
+        spi-max-frequency = <2000000>;
+        irq-gpios = <&pro_micro 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        // Pointer speed, in steps of 200 from 200 to 3200.
+        cpi = <800>;
+        // Direction. Change these if the pointer moves the wrong way.
+        swap-xy;
+        invert-x;
+        invert-y;
+        evt-type = <INPUT_EV_REL>;
+        x-input-code = <INPUT_REL_X>;
+        y-input-code = <INPUT_REL_Y>;
+    };
+};
+
+&trackball_listener {
+    status = "okay";
+    device = <&trackball>;
+};
