@@ -1,0 +1,48 @@
+/* The Charybdis Nano has two right thumb keys, and no Bluetooth. */
+#define LAST_THUMB(key)
+#define MEDIA_TOP_LEFT &bootloader  &none  &none  &none  &none
+#define MEDIA_HOME_LEFT &none  &none  &none  &none  &none
+#define MEDIA_TOP_RIGHT_CORNER &bootloader
+
+#include "shared.dtsi"
+
+#include <dt-bindings/zmk/pointing.h>
+#include <dt-bindings/zmk/input_transform.h>
+#include <input/processors.dtsi>
+
+#define MOUSE 6
+/* How long the mouse buttons stay on J, K, and L after the ball stops */
+#define MOUSE_TIMEOUT_MS 500
+
+/ {
+    keymap {
+        mouse {
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &mkp LCLK  &mkp RCLK  &mkp MCLK  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans
+            >;
+        };
+    };
+};
+
+&zip_temp_layer {
+    /* Ignore a ball that is bumped while typing. */
+    require-prior-idle-ms = <250>;
+    excluded-positions = <16 17 18>;
+};
+
+/* Moving the ball turns on the mouse layer. Holding Space makes the ball scroll instead. */
+&trackball_listener {
+    input-processors = <&zip_temp_layer MOUSE MOUSE_TIMEOUT_MS>;
+
+    scroll {
+        layers = <NAVI>;
+        input-processors
+            = <&zip_xy_scaler 1 12>
+            , <&zip_xy_to_scroll_mapper>
+            , <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>
+            ;
+    };
+};
